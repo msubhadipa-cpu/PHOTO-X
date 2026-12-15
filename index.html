@@ -24,7 +24,7 @@ const SUPABASE_URL='https://pcfhuympxjsocomzmptv.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_sq0kq5ylW5GdZ1nN5ybT5g_Ts-lZzvI';
 const SUPABASE_BUCKET='photo-x-media';
 let auth,db,supabaseClient,currentUser=null,view='all',allItems=[],activeItem=null,installPrompt=null;
-try{firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY)}catch(e){$('authMsg').textContent='App setup error: '+e.message}
+try{firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore();supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{accessToken:async()=>currentUser?await currentUser.getIdToken():null})}catch(e){$('authMsg').textContent='App setup error: '+e.message}
 const mediaRef=()=>db.collection('users').doc(currentUser.uid).collection('media');
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('installApp').classList.remove('hidden')});$('installApp').onclick=async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('installApp').classList.add('hidden')};if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('Offline support unavailable',e)))}
 function say(t){$('message').textContent=t}function authError(e){$('authMsg').textContent=e.message||String(e)}
@@ -38,44 +38,34 @@ $('search').oninput=render;$('albumSelect').onchange=render;
 $('newAlbum').onclick=async()=>{const name=prompt('Enter a name for your album');if(!name||!name.trim())return;try{await db.collection('users').doc(currentUser.uid).collection('albums').add({name:name.trim(),createdAt:firebase.firestore.FieldValue.serverTimestamp()});await loadGallery()}catch(e){say('Album error: '+e.message)}};
 auth&&auth.onAuthStateChanged(async u=>{currentUser=u;$('auth').classList.toggle('hidden',!!u);$('gallery').classList.toggle('hidden',!u);$('heroUpload').classList.toggle('hidden',!u);$('logout').classList.toggle('hidden',!u);$('account').textContent=u?u.email:'Your private photo library';if(u){try{await db.collection('users').doc(u.uid).set({uid:u.uid,email:u.email,lastLoginAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});await loadGallery();const token=await u.getIdTokenResult(true);if(token.claims.admin===true){$('adminPanel').classList.remove('hidden');loadAdminUsers()}if((u.email||'').toLowerCase()==='lov96275@gmail.com'){$('adminPanel').classList.remove('hidden')}}catch(e){say('Account setup error: '+e.message)}}else{$('adminPanel').classList.add('hidden')}});
 $('files').addEventListener('change', async e => {
-  const files = Array.from(e.target.files || []);
-  if (!files.length) { say('কোনও ফাইল নির্বাচন করা হয়নি।'); return; }
-  if (!currentUser) { say('আপলোড করতে আগে Sign in করুন।'); e.target.value=''; return; }
-  const uploadButton=$('upload'), heroButton=$('heroUpload');
-  uploadButton.disabled=true; if(heroButton) heroButton.disabled=true;
+  const files=Array.from(e.target.files||[]);
+  if(!files.length)return;
+  if(!currentUser){say('Please sign in first.');e.target.value='';return}
+  const uploadButton=$('upload'),heroButton=$('heroUpload');
+  uploadButton.disabled=true;if(heroButton)heroButton.disabled=true;
   let done=0;
-  const formatBytes=n=>n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(2)+' MB';
-
+  const fmt=n=>n<1048576?(n/1024).toFixed(0)+' KB':(n/1048576).toFixed(2)+' MB';
   for(let i=0;i<files.length;i++){
     const file=files[i];
     try{
-      if(!file.type||(!file.type.startsWith('image/')&&!file.type.startsWith('video/'))) throw new Error('শুধু ছবি বা ভিডিও আপলোড করা যাবে।');
+      if(!file.type||(!file.type.startsWith('image/')&&!file.type.startsWith('video/')))throw new Error('Only image and video files are supported.');
+      if(file.size>50*1024*1024)throw new Error('File exceeds the 50 MB bucket limit.');
       const id=crypto.randomUUID?crypto.randomUUID():Date.now()+'_'+Math.random().toString(36).slice(2);
       const safeName=file.name.replace(/[\\/#?]/g,'_');
       const objectPath=currentUser.uid+'/'+id+'_'+safeName;
-      say('ধাপ ১/২: Supabase Storage-এ আপলোড হচ্ছে…\\nফাইল: '+file.name+'\\nসাইজ: '+formatBytes(file.size));
+      say('Uploading to private Supabase Storage…\\n'+file.name+'\\n'+fmt(file.size));
       const {error:uploadError}=await supabaseClient.storage.from(SUPABASE_BUCKET).upload(objectPath,file,{contentType:file.type,upsert:false});
-      if(uploadError) throw uploadError;
-      say('ধাপ ২/২: Firestore-এ তথ্য সংরক্ষণ হচ্ছে…\\nফাইল: '+file.name);
-      await mediaRef().doc(id).set({
-        id,name:file.name,type:file.type.startsWith('video/')?'video':'image',
-        contentType:file.type,size:file.size,path:objectPath,storageProvider:'supabase',
-        album:'',favorite:false,trashed:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()
-      });
+      if(uploadError)throw uploadError;
+      say('Saving photo details…\\n'+file.name);
+      await mediaRef().doc(id).set({id,name:file.name,type:file.type.startsWith('video/')?'video':'image',contentType:file.type,size:file.size,path:objectPath,storageProvider:'supabase',album:'',favorite:false,trashed:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
       done++;
-      say('আপলোড সম্পূর্ণ: '+file.name+'\\nGallery Refresh হচ্ছে…');
     }catch(ex){
-      const code=ex&&ex.code?ex.code:(ex&&ex.statusCode?ex.statusCode:'unknown');
-      const detail=ex&&ex.message?ex.message:String(ex);
-      say('আপলোড ব্যর্থ হয়েছে।\\nফাইল: '+file.name+'\\nError code: '+code+'\\nবিস্তারিত: '+detail);
+      say('Upload failed\\nFile: '+file.name+'\\nError: '+(ex.code||ex.statusCode||'unknown')+'\\n'+(ex.message||String(ex)));
       break;
     }
   }
   e.target.value='';uploadButton.disabled=false;if(heroButton)heroButton.disabled=false;
-  if(done){
-    try{await loadGallery();say('সফল! '+done+' টি ফাইল আপলোড ও Gallery-তে লোড হয়েছে।')}
-    catch(ex){say('Storage-এ '+done+' টি ফাইল আপলোড হয়েছে, কিন্তু Gallery Refresh ব্যর্থ।\\n'+(ex.code||'error')+' — '+(ex.message||ex))}
-  }
+  if(done){say(done+' file(s) uploaded. Refreshing gallery…');try{await loadGallery();say('Success! '+done+' file(s) uploaded.')}catch(ex){say('Upload saved, but gallery refresh failed: '+(ex.message||ex))}}
 });
 async function loadGallery(){if(!currentUser)return;say('Loading your memories…');try{const [snap,albums]=await Promise.all([mediaRef().orderBy('createdAt','desc').get(),db.collection('users').doc(currentUser.uid).collection('albums').orderBy('name').get()]);allItems=await Promise.all(snap.docs.map(async d=>{
       const item={...d.data(),docId:d.id};
@@ -92,7 +82,7 @@ async function patch(x,data){try{await mediaRef().doc(x.docId).update(data);awai
 async function rename(x){const n=prompt('New file name',x.name||'');if(n===null||!n.trim())return;await patch(x,{name:n.trim()})}
 async function assignAlbum(x){const opts=allAlbums();const msgText=opts.length?opts.map((a,i)=>(i+1)+'. '+a.name).join('\n'):'No albums created yet.';const choice=prompt('Enter album number, or leave blank to remove from album:\n'+msgText);if(choice===null)return;if(!choice.trim()){await patch(x,{album:''});return}const a=opts[Number(choice)-1];if(!a){say('Invalid album number');return}await patch(x,{album:a.id})}
 let albumCache=[];function allAlbums(){return albumCache}
-async function deleteForever(x){if(!confirm('Permanently delete this file? This cannot be undone.'))return;try{if(x.storageProvider==='supabase'){const {error}=await supabaseClient.storage.from(SUPABASE_BUCKET).remove([x.path]);if(error)throw error}else if(x.path){say('এই পুরোনো Firebase Storage ফাইলটি এখনও Firebase-এ আছে।');return}await mediaRef().doc(x.docId).delete();await loadGallery()}catch(e){say('Delete failed: '+e.message)}}=await supabaseClient.storage.from(SUPABASE_BUCKET).remove([x.path]);if(error)throw error}else if(x.path){say('এই পুরোনো Firebase ফাইলটি Supabase থেকে মুছতে পারবে না।');return}await mediaRef().doc(x.docId).delete();await loadGallery()}catch(e){say('Delete failed: '+e.message)}}
+async function deleteForever(x){if(!confirm('Permanently delete this file? This cannot be undone.'))return;try{if(x.storageProvider==='supabase'){const {error}=await supabaseClient.storage.from(SUPABASE_BUCKET).remove([x.path]);if(error)throw error}else if(x.path){say('This older Firebase Storage file must be deleted from Firebase.');return}await mediaRef().doc(x.docId).delete();await loadGallery()}catch(e){say('Delete failed: '+e.message)}}
 async function share(x){try{if(navigator.share)await navigator.share({title:x.name||'Photo X memory',url:x.url});else{await navigator.clipboard.writeText(x.url);say('Share link copied.')}}catch(e){if(e.name!=='AbortError')say('Share failed: '+e.message)}}
 function openViewer(x){activeItem=x;$('viewerName').textContent=x.name||'Preview';$('viewerBody').innerHTML='';const m=document.createElement(x.type==='video'?'video':'img');m.className='modal-media';m.src=x.url;if(x.type==='video')m.controls=true;$('viewerBody').append(m);$('viewer').classList.remove('hidden')}
 $('closeViewer').onclick=()=>$('viewer').classList.add('hidden');$('viewer').onclick=e=>{if(e.target===$('viewer'))$('viewer').classList.add('hidden')};
