@@ -135,6 +135,7 @@ header.top{position:sticky;top:0;z-index:4;padding:10px 0;background:#f8f5ffed;b
   <input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
   <div class="profile-phone"><label for="profilePhone">Mobile number</label><div class="phone-row"><span class="country-code">+91</span><input id="profilePhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" autocomplete="tel-national"><button id="saveProfile" class="btn">Save</button></div><p id="profileMessage" class="profile-note" aria-live="polite">Your number is saved to your private profile. It is not phone-verified.</p></div>
 </section>
+<div id="announcementFeed"></div>
 <section id="gallery" class="hidden">
 <div class="top"><div><h2 id="greeting">Your gallery</h2><div class="stats"><span id="summary">0 memories</span><span id="storageSummary"></span></div></div><button class="btn" id="upload">＋ Upload</button></div>
 <div class="toolbar" style="margin-top:20px"><input id="search" class="search" style="max-width:340px" placeholder="Search photos and videos…"><div class="row"><select id="albumSelect" class="select" style="width:auto"><option value="">All albums</option></select><button class="btn alt" id="newAlbum">＋ New album</button></div></div>
@@ -142,6 +143,7 @@ header.top{position:sticky;top:0;z-index:4;padding:10px 0;background:#f8f5ffed;b
 <div id="message" class="muted" role="status"></div><div id="grid" class="grid"></div>
 </section>
 <section id="adminPanel" class="panel hidden" style="margin-top:24px"><div class="top"><div><h2>Photo X Admin</h2><p class="muted">Super Admin Console · Authorized account only</p></div><button class="btn alt" id="adminRefresh">Refresh</button></div><div class="row" style="margin:12px 0"><span class="muted">Verified Super Admin access · All users’ stored media inventory</span></div><div class="stats" id="adminStats"></div><input id="adminSearch" class="search" style="max-width:420px;margin-top:14px" placeholder="Search users by email, name or UID"><div id="adminMessage" class="notice hidden"></div><div id="adminUsers" class="admin-user-grid" style="margin-top:16px"></div></section>
+<div class="admin-announcement-box" style="margin:16px 0;padding:16px;border:1px solid #ffffff25;border-radius:16px;background:#171b35;color:#fff"><h3>📢 Send Announcement to All Users</h3><input id="announcementTitle" class="search" placeholder="Announcement title" style="width:100%;margin:8px 0"><select id="announcementType" class="search" style="width:100%;margin:8px 0"><option value="General Notice">General Notice</option><option value="Important Update">Important Update</option><option value="Maintenance Alert">Maintenance Alert</option><option value="New Feature">New Feature</option></select><textarea id="announcementMessage" class="search" rows="4" placeholder="Write announcement..." style="width:100%;margin:8px 0"></textarea><button class="btn" id="publishAnnouncement">Publish to All Users</button><div id="announcementStatus" class="notice hidden" style="margin-top:10px"></div></div>
 <input id="files" type="file" accept="image/*,video/*" multiple>
 <div id="viewer" class="modal hidden"><div class="modal-box"><div class="top"><strong id="viewerName">Preview</strong><button class="btn alt" id="closeViewer">Close ✕</button></div><div id="viewerBody" style="margin:15px 0"></div><div class="row"><button class="btn alt" id="viewerDownload">Download</button><button class="btn alt" id="viewerShare">Share</button></div></div></div>
 </div>
@@ -175,7 +177,7 @@ $('avatarFile').addEventListener('change',async e=>{const file=e.target.files?.[
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));render()});
 $('search').oninput=render;$('albumSelect').onchange=render;
 $('newAlbum').onclick=async()=>{const name=prompt('Enter a name for your album');if(!name||!name.trim())return;try{await db.collection('users').doc(currentUser.uid).collection('albums').add({name:name.trim(),createdAt:firebase.firestore.FieldValue.serverTimestamp()});await loadGallery()}catch(e){say('Album error: '+e.message)}};
-auth&&auth.onAuthStateChanged(async u=>{currentUser=u;$('auth').classList.toggle('hidden',!!u);$('gallery').classList.toggle('hidden',!u);$('profileCard').classList.toggle('hidden',!u);$('heroUpload').classList.toggle('hidden',!u);$('logout').classList.toggle('hidden',!u);$('account').textContent=u?u.email:'Your private photo library';if(u){try{say('Connecting Firebase account to Supabase Storage…');await u.getIdToken(true);const profileSnap=await userDoc().get();const profile=profileSnap.exists?profileSnap.data():{};await userDoc().set({uid:u.uid,email:u.email,lastLoginAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});$('profileName').textContent=profile.displayName||u.displayName||'Photo X User';$('profileEmail').textContent=u.email||'';$('profilePhone').value=profile.phoneNumber||'';if(profile.avatarPath){const {data,error}=await supabaseClient.storage.from(SUPABASE_BUCKET).createSignedUrl(profile.avatarPath,3600);if(!error&&data?.signedUrl)$('profileAvatar').src=data.signedUrl}await loadGallery();const token=await u.getIdTokenResult(true);if((u.email||'').toLowerCase()==='lov96275@gmail.com' && token.claims.email_verified===true){$('adminPanel').classList.remove('hidden');loadAdminUsers()}else{$('adminPanel').classList.add('hidden')}}catch(e){say('Account setup error: '+e.message)}}else{$('adminPanel').classList.add('hidden')}});
+auth&&auth.onAuthStateChanged(async u=>{currentUser=u;$('auth').classList.toggle('hidden',!!u);$('gallery').classList.toggle('hidden',!u);$('profileCard').classList.toggle('hidden',!u);$('heroUpload').classList.toggle('hidden',!u);$('logout').classList.toggle('hidden',!u);$('account').textContent=u?u.email:'Your private photo library';if(u){try{await loadAnnouncements();say('Connecting Firebase account to Supabase Storage…');await u.getIdToken(true);const profileSnap=await userDoc().get();const profile=profileSnap.exists?profileSnap.data():{};await userDoc().set({uid:u.uid,email:u.email,lastLoginAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});$('profileName').textContent=profile.displayName||u.displayName||'Photo X User';$('profileEmail').textContent=u.email||'';$('profilePhone').value=profile.phoneNumber||'';if(profile.avatarPath){const {data,error}=await supabaseClient.storage.from(SUPABASE_BUCKET).createSignedUrl(profile.avatarPath,3600);if(!error&&data?.signedUrl)$('profileAvatar').src=data.signedUrl}await loadGallery();const token=await u.getIdTokenResult(true);if((u.email||'').toLowerCase()==='lov96275@gmail.com' && token.claims.email_verified===true){$('adminPanel').classList.remove('hidden');loadAdminUsers()}else{$('adminPanel').classList.add('hidden')}}catch(e){say('Account setup error: '+e.message)}}else{$('adminPanel').classList.add('hidden')}});
 $('files').addEventListener('change', async e => {
   const files=Array.from(e.target.files||[]);
   if(!files.length)return;
@@ -228,6 +230,43 @@ $('closeViewer').onclick=()=>$('viewer').classList.add('hidden');$('viewer').onc
 $('viewerDownload').onclick=()=>{if(!activeItem)return;const a=document.createElement('a');a.href=activeItem.url;a.download=activeItem.name||'photo-x-file';a.target='_blank';a.click()};
 $('viewerShare').onclick=()=>activeItem&&share(activeItem);
 const ADMIN_FUNCTION_URL=SUPABASE_URL+'/functions/v1/quick-processor';
+
+// Global announcements: authenticated users can read; only verified Super Admin can publish.
+async function loadAnnouncements(){
+  const host=$('announcementFeed');
+  if(!host||!currentUser)return;
+  try{
+    const snap=await db.collection('announcements').orderBy('createdAt','desc').limit(10).get();
+    host.innerHTML='';
+    snap.forEach(doc=>{
+      const item=doc.data();if(item.active===false)return;
+      const box=document.createElement('article');box.className='announcement-banner';
+      const title=document.createElement('h3');title.textContent='📢 '+(item.title||'Photo X Announcement');
+      const type=document.createElement('small');type.textContent=item.type||'General Notice';
+      const message=document.createElement('p');message.textContent=item.message||'';
+      box.append(title,type,message);host.append(box);
+    });
+  }catch(e){console.error('Announcement load failed:',e)}
+}
+$('publishAnnouncement').onclick=async()=>{
+  const status=$('announcementStatus');
+  try{
+    if(!currentUser)throw new Error('Please sign in again.');
+    const title=$('announcementTitle').value.trim();
+    const message=$('announcementMessage').value.trim();
+    const type=$('announcementType').value;
+    if(!title||!message)throw new Error('Enter announcement title and message.');
+    const result=await db.collection('announcements').add({
+      title,message,type,active:true,
+      createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+      createdBy:currentUser.uid
+    });
+    status.textContent='Announcement published successfully to all users.';
+    status.classList.remove('hidden');
+    $('announcementTitle').value='';$('announcementMessage').value='';
+    await loadAnnouncements();
+  }catch(e){status.textContent='Announcement error: '+e.message;status.classList.remove('hidden')}
+};
 async function loadAdminUsers(){
   try{
     if(!currentUser)throw new Error('Please sign in again.');
@@ -539,4 +578,4 @@ input,select,textarea{color-scheme:dark}
 .admin-no-media{grid-column:1/-1;padding:18px;text-align:center;color:#bcb9d4}
 @media(max-width:600px){.admin-user-grid{grid-template-columns:1fr}.admin-media-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-media-tile img,.admin-media-tile video{height:95px}}
 </style>
-</body></html>
+<style id="photo-x-announcements">.announcement-banner{margin:14px 0;padding:14px 16px;border-radius:14px;background:linear-gradient(120deg,#4f36a8,#a13c91);color:#fff}.announcement-banner h3{margin:0 0 5px}.announcement-banner p{margin:0;white-space:pre-wrap}.announcement-banner small{opacity:.8}</style></body></html>
