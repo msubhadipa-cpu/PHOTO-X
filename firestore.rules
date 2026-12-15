@@ -7,6 +7,9 @@ service cloud.firestore {
       match /media/{mediaId} {
         allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
       }
+      match /albums/{albumId} {
+        allow read, create, update, delete: if request.auth != null && request.auth.uid == userId;
+      }
     }
   }
 }
