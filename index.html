@@ -54,7 +54,7 @@ header.top{position:sticky;top:0;z-index:4;padding:10px 0;background:#f8f5ffed;b
 #gallery h2{letter-spacing:-.5px}
 .search,.select,.field input{min-height:46px;border-radius:14px}
 #message:empty{display:none}
-@media(max-width:700px){
+@media(max-width:900px){
  body{background:#f7f5fc}
  .shell{padding:0 0 94px;max-width:none}
  header.top{padding:10px 15px;min-height:68px;box-shadow:0 3px 18px #34205b0c}
@@ -95,7 +95,7 @@ header.top{position:sticky;top:0;z-index:4;padding:10px 0;background:#f8f5ffed;b
  .modal{padding:10px}
  .modal-box{border-radius:18px;padding:13px}
 }
-@media(min-width:701px) and (max-width:950px){.shell{padding:18px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:901px) and (max-width:1100px){.shell{padding:18px}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head><body><div class="shell">
 <header class="top"><div class="brand"><img src="./photo-x-logo.svg" alt="Photo X logo" style="width:54px;height:54px;object-fit:contain;vertical-align:middle;border-radius:14px;margin-right:9px"> <span>Photo X</span></div><div class="row"><span id="account" class="muted">Your private photo library</span><button id="installApp" class="btn alt hidden">Install App</button><button id="logout" class="btn alt hidden">Sign out</button></div></header>
 <section class="hero"><div><h1>Your memories.<br>All in one place.</h1><p>Keep your photos and videos beautifully organized.</p></div><button class="btn hidden" id="heroUpload">＋ Upload memories</button></section>
@@ -209,3 +209,4 @@ async function loadAdminUsers(){
 $('adminSearch').oninput=loadAdminUsers;
 $('adminRefresh').onclick=loadAdminUsers;
 </script></body></html>
+<style id="photo-x-viewport-fix">@media(max-width:900px){.toolbar{display:grid!important;grid-template-columns:1fr!important}.toolbar .search{max-width:none!important;width:100%!important}.toolbar .row{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important}.tabs{position:fixed!important;left:10px!important;right:10px!important;bottom:max(10px,env(safe-area-inset-bottom))!important;z-index:20!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;background:#ffffffed!important;backdrop-filter:blur(18px)!important;box-shadow:0 8px 32px #33205b25!important}.shell{padding-bottom:100px!important}}</style>
