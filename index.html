@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f6ff"><meta name="description" content="Photo X — your private photo and video library."><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><title>Photo X — Your memories</title>
 <style>
-:root{font-family:Inter,system-ui,Arial,sans-serif;color:#18203a;background:#f5f6ff}*{box-sizing:border-box}body{margin:0}.shell{max-width:1250px;margin:auto;padding:22px}.top,.toolbar,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:26px;font-weight:850;color:#5269f5}.brand span{color:#202943}.btn,.tab{border:0;border-radius:11px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}.btn{background:#586cf6;color:white}.btn.alt,.tab{background:#e9edff;color:#465bd8}.tab.active{background:#586cf6;color:white}.hero{margin:25px 0;padding:28px;border-radius:24px;background:linear-gradient(125deg,#e4eaff,#f1eaff);display:flex;align-items:center;justify-content:space-between;gap:18px}.hero h1{font-size:clamp(28px,5vw,44px);margin:0 0 8px}.hero p,.muted{color:#77819d}.auth,.panel{background:white;border:1px solid #e7eaf5;border-radius:20px;padding:22px;box-shadow:0 12px 35px #26356b0b}.auth{max-width:440px;margin:35px auto}.field{display:grid;gap:7px;margin:13px 0}.field input,.search,.select{padding:12px;border:1px solid #dfe3f0;border-radius:11px;width:100%;background:#fff}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:16px}.item{background:white;border:1px solid #e7eaf5;border-radius:16px;overflow:hidden;min-width:0}.preview{width:100%;height:175px;object-fit:cover;background:#e9edff;display:block;cursor:pointer}.item-info{padding:10px}.filename{font-size:13px;font-weight:700;overflow-wrap:anywhere}.sub{font-size:11px;color:#77819d;margin-top:4px}.actions{justify-content:flex-start;margin-top:9px}.small{font-size:12px;padding:7px 9px}.hidden{display:none!important}#files{display:none}.notice{padding:12px;border-radius:12px;background:#fff4dc;color:#76520a;font-size:13px;margin:12px 0}.section-title{margin:24px 0 6px}.empty{padding:30px;text-align:center;color:#77819d;background:white;border-radius:16px}.modal{position:fixed;inset:0;background:#101426dd;display:flex;align-items:center;justify-content:center;padding:18px;z-index:5}.modal-box{background:white;border-radius:18px;padding:18px;max-width:900px;width:100%;max-height:92vh;overflow:auto}.modal-media{display:block;max-width:100%;max-height:65vh;margin:auto}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.stats{display:flex;gap:16px;flex-wrap:wrap;color:#69738f;font-size:13px}@media(max-width:650px){.shell{padding:14px}.hero{padding:20px;display:block}.hero .btn{margin-top:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.preview{height:140px}}
+:root{font-family:Inter,system-ui,Arial,sans-serif;color:#18203a;background:#f5f6ff}*{box-sizing:border-box}body{margin:0}.shell{max-width:1250px;margin:auto;padding:22px}.top,.toolbar,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{font-size:26px;font-weight:850;color:#5269f5}.brand span{color:#202943}.btn,.tab{border:0;border-radius:11px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer}.btn{background:#586cf6;color:white}.btn.alt,.tab{background:#e9edff;color:#465bd8}.tab.active{background:#586cf6;color:white}.hero{margin:25px 0;padding:28px;border-radius:24px;background:linear-gradient(125deg,#e4eaff,#f1eaff);display:flex;align-items:center;justify-content:space-between;gap:18px}.hero h1{font-size:clamp(28px,5vw,44px);margin:0 0 8px}.hero p,.muted{color:#77819d}.auth,.panel{background:white;border:1px solid #e7eaf5;border-radius:20px;padding:22px;box-shadow:0 12px 35px #26356b0b}.auth{max-width:440px;margin:35px auto}.field{display:grid;gap:7px;margin:13px 0}.field input,.search,.select{padding:12px;border:1px solid #dfe3f0;border-radius:11px;width:100%;background:#fff}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin-top:16px}.item{background:white;border:1px solid #e7eaf5;border-radius:16px;overflow:hidden;min-width:0}.preview{width:100%;height:175px;object-fit:cover;background:#e9edff;display:block;cursor:pointer}.item-info{padding:10px}.filename{font-size:13px;font-weight:700;overflow-wrap:anywhere}.sub{font-size:11px;color:#77819d;margin-top:4px}.actions{justify-content:flex-start;margin-top:9px}.small{font-size:12px;padding:7px 9px}.hidden{display:none!important}#files{display:none}.notice{padding:12px;border-radius:12px;background:#fff4dc;color:#76520a;font-size:13px;margin:12px 0}.section-title{margin:24px 0 6px}#message{white-space:pre-wrap;line-height:1.55;padding:10px 12px;border-radius:12px;background:#eef1ff;color:#26345f;margin:12px 0;min-height:0;font-size:13px;overflow-wrap:anywhere}.empty{padding:30px;text-align:center;color:#77819d;background:white;border-radius:16px}.modal{position:fixed;inset:0;background:#101426dd;display:flex;align-items:center;justify-content:center;padding:18px;z-index:5}.modal-box{background:white;border-radius:18px;padding:18px;max-width:900px;width:100%;max-height:92vh;overflow:auto}.modal-media{display:block;max-width:100%;max-height:65vh;margin:auto}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.stats{display:flex;gap:16px;flex-wrap:wrap;color:#69738f;font-size:13px}@media(max-width:650px){.shell{padding:14px}.hero{padding:20px;display:block}.hero .btn{margin-top:14px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.preview{height:140px}}
 </style></head><body><div class="shell">
 <header class="top"><div class="brand">✦ <span>Photo X</span></div><div class="row"><span id="account" class="muted">Your private photo library</span><button id="installApp" class="btn alt hidden">Install App</button><button id="logout" class="btn alt hidden">Sign out</button></div></header>
 <section class="hero"><div><h1>Your memories.<br>All in one place.</h1><p>Keep your photos and videos beautifully organized.</p></div><button class="btn hidden" id="heroUpload">＋ Upload memories</button></section>
@@ -35,8 +35,8 @@ $('newAlbum').onclick=async()=>{const name=prompt('Enter a name for your album')
 auth&&auth.onAuthStateChanged(async u=>{currentUser=u;$('auth').classList.toggle('hidden',!!u);$('gallery').classList.toggle('hidden',!u);$('heroUpload').classList.toggle('hidden',!u);$('logout').classList.toggle('hidden',!u);$('account').textContent=u?u.email:'Your private photo library';if(u){try{await db.collection('users').doc(u.uid).set({uid:u.uid,email:u.email,lastLoginAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});await loadGallery();const token=await u.getIdTokenResult(true);if(token.claims.admin===true){$('adminPanel').classList.remove('hidden');loadAdminUsers()}if((u.email||'').toLowerCase()==='lov96275@gmail.com'){$('adminPanel').classList.remove('hidden')}}catch(e){say('Account setup error: '+e.message)}}else{$('adminPanel').classList.add('hidden')}});
 $('files').addEventListener('change', async e => {
   const files = Array.from(e.target.files || []);
-  if (!files.length) { say('No file selected.'); return; }
-  if (!currentUser) { say('Please sign in before uploading.'); e.target.value=''; return; }
+  if (!files.length) { say('কোনও ফাইল নির্বাচন করা হয়নি।'); return; }
+  if (!currentUser) { say('আপলোড করতে আগে Sign in করুন।'); e.target.value=''; return; }
 
   const uploadButton = $('upload');
   const heroButton = $('heroUpload');
@@ -45,28 +45,43 @@ $('files').addEventListener('change', async e => {
   let done = 0;
   const failures = [];
 
-  for (const file of files) {
-    say('Uploading ' + file.name + ' (' + (done + 1) + '/' + files.length + ')…');
+  const formatBytes = n => n < 1024 * 1024
+    ? (n / 1024).toFixed(0) + ' KB'
+    : (n / 1024 / 1024).toFixed(2) + ' MB';
+
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+    say('ধাপ ১/৩: ফাইল আপলোড হচ্ছে…\nফাইল: ' + file.name +
+        '\nমোট সাইজ: ' + formatBytes(file.size) +
+        '\nফাইল: ' + (i + 1) + '/' + files.length +
+        '\nঅগ্রগতি: 0%');
     try {
       if (!file.type || (!file.type.startsWith('image/') && !file.type.startsWith('video/'))) {
-        throw new Error('Unsupported file type. Choose an image or video.');
+        throw new Error('এই ফাইলটি ছবি বা ভিডিও নয়।');
       }
       const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '_' + Math.random().toString(36).slice(2));
       const safeName = file.name.replace(/[\\/#?]/g, '_');
       const path = 'users/' + currentUser.uid + '/media/' + id + '_' + safeName;
       const ref = storage.ref().child(path);
       const task = ref.put(file, { contentType: file.type });
+
       await new Promise((resolve, reject) => {
         task.on('state_changed',
           snapshot => {
             const pct = snapshot.totalBytes ? Math.round(snapshot.bytesTransferred / snapshot.totalBytes * 100) : 0;
-            say('Uploading ' + file.name + '… ' + pct + '%');
+            say('ধাপ ১/৩: ফাইল আপলোড হচ্ছে…\nফাইল: ' + file.name +
+                '\nঅগ্রগতি: ' + pct + '% (' + formatBytes(snapshot.bytesTransferred) +
+                ' / ' + formatBytes(snapshot.totalBytes) + ')');
           },
           reject,
           resolve
         );
       });
+
+      say('ধাপ ২/৩: আপলোড সম্পূর্ণ। Download URL নেওয়া হচ্ছে…\nফাইল: ' + file.name);
       const url = await ref.getDownloadURL();
+
+      say('ধাপ ৩/৩: Firestore-এ ছবির তথ্য সংরক্ষণ হচ্ছে…\nফাইল: ' + file.name);
       await mediaRef().doc(id).set({
         id, name: file.name,
         type: file.type.startsWith('video/') ? 'video' : 'image',
@@ -75,21 +90,35 @@ $('files').addEventListener('change', async e => {
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
       });
       done++;
+      say('আপলোড সম্পূর্ণ হয়েছে: ' + file.name + '\nএবার Gallery Refresh হচ্ছে…');
     } catch (ex) {
       const code = ex && ex.code ? ex.code : 'unknown';
       const detail = ex && ex.message ? ex.message : String(ex);
       failures.push(file.name + ': ' + code + ' — ' + detail);
+      say('আপলোড ব্যর্থ হয়েছে।\nফাইল: ' + file.name +
+          '\nError code: ' + code + '\nবিস্তারিত: ' + detail);
+      break;
     }
   }
 
   e.target.value = '';
   uploadButton.disabled = false;
   if (heroButton) heroButton.disabled = false;
-  try { await loadGallery(); } catch (_) {}
-  if (failures.length) {
-    say('Uploaded ' + done + ' of ' + files.length + '. Error: ' + failures.join(' | '));
-  } else {
-    say('Successfully uploaded ' + done + ' file(s).');
+
+  if (done > 0) {
+    say('আপলোড হয়েছে ' + done + '/' + files.length + ' টি।\nGallery Refresh হচ্ছে…');
+    try {
+      await Promise.race([
+        loadGallery(),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Gallery Refresh 20 সেকেন্ডেও শেষ হয়নি।')), 20000))
+      ]);
+      say('সফল! ' + done + ' টি ফাইল আপলোড ও Gallery-তে লোড হয়েছে।');
+    } catch (refreshError) {
+      say('ফাইল Storage-এ আপলোড হয়েছে: ' + done + ' টি। কিন্তু Gallery Refresh ব্যর্থ।\nError: ' +
+          (refreshError.code || 'refresh-timeout') + ' — ' + (refreshError.message || refreshError));
+    }
+  } else if (!failures.length) {
+    say('কোনও ফাইল আপলোড হয়নি।');
   }
 });
 async function loadGallery(){if(!currentUser)return;say('Loading your memories…');try{const [snap,albums]=await Promise.all([mediaRef().orderBy('createdAt','desc').get(),db.collection('users').doc(currentUser.uid).collection('albums').orderBy('name').get()]);allItems=snap.docs.map(d=>({...d.data(),docId:d.id}));albumCache=albums.docs.map(a=>({id:a.id,name:a.data().name}));$('albumSelect').innerHTML='<option value="">All albums</option>';albums.forEach(a=>{const o=document.createElement('option');o.value=a.id;o.textContent=a.data().name;$('albumSelect').append(o)});render()}catch(e){say('Could not load gallery: '+e.message+' — check Firestore rules.')}}
