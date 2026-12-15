@@ -88,7 +88,7 @@ function openViewer(x){activeItem=x;$('viewerName').textContent=x.name||'Preview
 $('closeViewer').onclick=()=>$('viewer').classList.add('hidden');$('viewer').onclick=e=>{if(e.target===$('viewer'))$('viewer').classList.add('hidden')};
 $('viewerDownload').onclick=()=>{if(!activeItem)return;const a=document.createElement('a');a.href=activeItem.url;a.download=activeItem.name||'photo-x-file';a.target='_blank';a.click()};
 $('viewerShare').onclick=()=>activeItem&&share(activeItem);
-const ADMIN_FUNCTION_URL=SUPABASE_URL+'/functions/v1/photo-x-admin';
+const ADMIN_FUNCTION_URL=SUPABASE_URL+'/functions/v1/quick-processor';
 async function loadAdminUsers(){
   try{
     if(!currentUser)throw new Error('Please sign in again.');
