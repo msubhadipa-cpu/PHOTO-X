@@ -1,7 +1,7 @@
 {
   "name": "Photo X",
   "short_name": "Photo X",
-  "description": "Your private photo and video library",
+  "description": "Photo X Version 5 — your private photo and video library",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
