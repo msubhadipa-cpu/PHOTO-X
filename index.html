@@ -244,7 +244,26 @@ async function loadAnnouncements(){
       const title=document.createElement('h3');title.textContent='📢 '+(item.title||'Photo X Announcement');
       const type=document.createElement('small');type.textContent=item.type||'General Notice';
       const message=document.createElement('p');message.textContent=item.message||'';
-      box.append(title,type,message);host.append(box);
+      box.append(title,type,message);
+      if((currentUser.email||'').toLowerCase()==='lov96275@gmail.com'){
+        const remove=document.createElement('button');
+        remove.type='button';remove.className='btn alt announcement-delete';
+        remove.textContent='🗑 Delete Announcement';
+        remove.style.cssText='margin-top:12px;background:#b42335;color:#fff;border:0';
+        remove.onclick=async()=>{
+          if(!confirm('এই Announcement-টি সব User-এর কাছ থেকে Delete করতে চান?'))return;
+          remove.disabled=true;remove.textContent='Deleting…';
+          try{
+            await db.collection('announcements').doc(doc.id).delete();
+            await loadAnnouncements();
+          }catch(error){
+            remove.disabled=false;remove.textContent='🗑 Delete Announcement';
+            alert('Delete failed: '+error.message);
+          }
+        };
+        box.append(remove);
+      }
+      host.append(box);
     });
   }catch(e){console.error('Announcement load failed:',e)}
 }
