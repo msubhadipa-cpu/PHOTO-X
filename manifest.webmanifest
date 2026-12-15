@@ -1,0 +1,18 @@
+{
+  "name": "Photo X",
+  "short_name": "Photo X",
+  "description": "Your private photo and video library",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f6ff",
+  "theme_color": "#586cf6",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
