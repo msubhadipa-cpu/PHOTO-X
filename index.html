@@ -141,7 +141,7 @@ header.top{position:sticky;top:0;z-index:4;padding:10px 0;background:#f8f5ffed;b
 <div class="tabs"><button class="tab active" data-view="all">All</button><button class="tab" data-view="image">Photos</button><button class="tab" data-view="video">Videos</button><button class="tab" data-view="favorites">♥ Favourites</button><button class="tab" data-view="trash">♲ Trash</button></div>
 <div id="message" class="muted" role="status"></div><div id="grid" class="grid"></div>
 </section>
-<section id="adminPanel" class="panel hidden" style="margin-top:24px"><div class="top"><div><h2>Photo X Admin</h2><p class="muted">Super Admin Console · Authorized account only</p></div><button class="btn alt" id="adminRefresh">Refresh</button></div><div class="row" style="margin:12px 0"><span class="muted">Verified Super Admin access · All users’ stored media inventory</span></div><div class="stats" id="adminStats"></div><input id="adminSearch" class="search" style="max-width:420px;margin-top:14px" placeholder="Search users by email, name or UID"><div id="adminMessage" class="notice hidden"></div><div style="overflow:auto;margin-top:14px"><table style="width:100%;border-collapse:collapse;text-align:left;min-width:1100px"><thead><tr><th>User Name</th><th>Email</th><th>Mobile Number</th><th>User UID</th><th>Account Created</th><th>File Name</th><th>Type</th><th>Size</th><th>Uploaded</th><th>Preview</th></tr></thead><tbody id="adminUsers"></tbody></table></div></section>
+<section id="adminPanel" class="panel hidden" style="margin-top:24px"><div class="top"><div><h2>Photo X Admin</h2><p class="muted">Super Admin Console · Authorized account only</p></div><button class="btn alt" id="adminRefresh">Refresh</button></div><div class="row" style="margin:12px 0"><span class="muted">Verified Super Admin access · All users’ stored media inventory</span></div><div class="stats" id="adminStats"></div><input id="adminSearch" class="search" style="max-width:420px;margin-top:14px" placeholder="Search users by email, name or UID"><div id="adminMessage" class="notice hidden"></div><div id="adminUsers" class="admin-user-grid" style="margin-top:16px"></div></section>
 <input id="files" type="file" accept="image/*,video/*" multiple>
 <div id="viewer" class="modal hidden"><div class="modal-box"><div class="top"><strong id="viewerName">Preview</strong><button class="btn alt" id="closeViewer">Close ✕</button></div><div id="viewerBody" style="margin:15px 0"></div><div class="row"><button class="btn alt" id="viewerDownload">Download</button><button class="btn alt" id="viewerShare">Share</button></div></div></div>
 </div>
@@ -237,47 +237,47 @@ async function loadAdminUsers(){
     if(!response.ok)throw new Error(data.error||('Admin API error '+response.status));
     $('adminStats').textContent=data.totalUsers+' users · '+data.totalFiles+' files · '+(data.totalBytes/1048576).toFixed(1)+' MB';
     const q=$('adminSearch').value.trim().toLowerCase();
-    $('adminUsers').innerHTML='';
+    const root=$('adminUsers');
+    root.innerHTML='';
     (data.users||[]).forEach(user=>{
-      const uid=String(user.uid||'');
-      const name=String(user.name||'');
-      const email=String(user.email||'');
-      const phone=String(user.phoneCountryCode||'')+' '+String(user.phoneNumber||'');
+      const uid=String(user.uid||''),name=String(user.name||''),email=String(user.email||'');
+      const phone=(String(user.phoneCountryCode||'')+' '+String(user.phoneNumber||'')).trim();
       const created=user.accountCreated?new Date(user.accountCreated).toLocaleString():'—';
-      (user.files||[]).forEach(file=>{
-        const searchable=[uid,name,email,phone,file.name||''].join(' ').toLowerCase();
-        if(q && !searchable.includes(q))return;
-        const tr=document.createElement('tr');
-        const values=[name||'—',email||'—',phone.trim()||'—',uid,created,file.name||'—',file.contentType||'File',(Number(file.size||0)/1048576).toFixed(2)+' MB',file.createdAt?new Date(file.createdAt).toLocaleString():'—'];
-        values.forEach((value,i)=>{
-          const td=document.createElement('td');
-          td.textContent=value;
-          if(i===3)td.style.fontSize='10px';
-          tr.append(td);
-        });
-        const preview=document.createElement('td');
-        if(file.url){
-          const a=document.createElement('a');
-          a.href=file.url;a.target='_blank';a.rel='noopener';a.textContent='Open';
-          preview.append(a);
-        }else preview.textContent='Unavailable';
-        tr.append(preview);
-        $('adminUsers').append(tr);
+      const files=user.files||[];
+      const searchable=[uid,name,email,phone,...files.map(f=>f.name||'')].join(' ').toLowerCase();
+      if(q&&!searchable.includes(q))return;
+      const card=document.createElement('section');card.className='admin-user-card';
+      const head=document.createElement('div');head.className='admin-user-head';
+      const identity=document.createElement('div');
+      const title=document.createElement('h3');title.textContent=name||'Unnamed User';
+      const sub=document.createElement('p');sub.textContent=email||'Email unavailable';
+      identity.append(title,sub);
+      const count=document.createElement('span');count.className='admin-file-count';count.textContent=files.length+' files';
+      head.append(identity,count);card.append(head);
+      const details=document.createElement('div');details.className='admin-user-details';
+      [['Mobile',phone||'—'],['UID',uid||'—'],['Joined',created]].forEach(([label,value])=>{
+        const item=document.createElement('div');const strong=document.createElement('b');strong.textContent=label;
+        const span=document.createElement('span');span.textContent=value;item.append(strong,span);details.append(item);
       });
+      card.append(details);
+      const media=document.createElement('div');media.className='admin-media-grid';
+      files.forEach(file=>{
+        const tile=document.createElement('a');tile.className='admin-media-tile';
+        if(file.url){tile.href=file.url;tile.target='_blank';tile.rel='noopener';}
+        else {tile.href='#';tile.addEventListener('click',e=>e.preventDefault());}
+        const isVideo=String(file.contentType||'').startsWith('video/');
+        if(file.url&&isVideo){const video=document.createElement('video');video.src=file.url;video.muted=true;video.playsInline=true;video.preload='metadata';tile.append(video);const tag=document.createElement('span');tag.className='admin-video-tag';tag.textContent='▶ VIDEO';tile.append(tag);}
+        else if(file.url&&String(file.contentType||'').startsWith('image/')){const img=document.createElement('img');img.src=file.url;img.alt=file.name||'User photo';img.loading='lazy';tile.append(img);}
+        else {const placeholder=document.createElement('div');placeholder.className='admin-media-placeholder';placeholder.textContent='FILE';tile.append(placeholder);}
+        const caption=document.createElement('small');caption.textContent=(file.name||'Media')+' · '+(Number(file.size||0)/1048576).toFixed(2)+' MB';tile.append(caption);
+        media.append(tile);
+      });
+      if(!files.length){const empty=document.createElement('p');empty.className='admin-no-media';empty.textContent='No photos or videos uploaded.';media.append(empty);}
+      card.append(media);root.append(card);
     });
-    if(!$('adminUsers').children.length){
-      const tr=document.createElement('tr');
-      const td=document.createElement('td');
-      td.colSpan=10;
-      td.textContent='No files found.';
-      tr.append(td);
-      $('adminUsers').append(tr);
-    }
+    if(!root.children.length){const empty=document.createElement('div');empty.className='admin-no-media';empty.textContent='No matching users or media found.';root.append(empty);}
     $('adminMessage').classList.add('hidden');
-  }catch(e){
-    $('adminMessage').textContent='Admin backend: '+e.message;
-    $('adminMessage').classList.remove('hidden');
-  }
+  }catch(e){$('adminMessage').textContent='Admin backend: '+e.message;$('adminMessage').classList.remove('hidden');}
 }
 $('adminSearch').oninput=loadAdminUsers;
 $('adminRefresh').onclick=loadAdminUsers;
@@ -519,4 +519,24 @@ input,select,textarea{color-scheme:dark}
 #grid{gap:8px!important}
 #gallery .tabs{margin-left:-10px!important;margin-right:-10px!important;padding-left:10px!important;padding-right:10px!important}
 }
-</style></body></html>
+</style>
+<style id="photo-x-admin-user-media-boxes">
+.admin-user-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.admin-user-card{min-width:0;padding:16px;border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(145deg,#171b35,#242044);color:#fff;box-shadow:0 12px 30px #0002}
+.admin-user-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.admin-user-head h3{margin:0 0 5px;font-size:18px;color:#fff}
+.admin-user-head p{margin:0;color:#bcb9d4;font-size:13px;overflow-wrap:anywhere}
+.admin-file-count{flex:none;padding:6px 10px;border-radius:20px;background:#fe7704;color:#fff;font-size:12px;font-weight:700}
+.admin-user-details{display:grid;gap:7px;margin:14px 0;padding:11px;border-radius:12px;background:#ffffff0b}
+.admin-user-details>div{display:grid;grid-template-columns:65px minmax(0,1fr);gap:8px;font-size:12px}
+.admin-user-details b{color:#aaa5c8}.admin-user-details span{overflow-wrap:anywhere;color:#f4f1ff}
+.admin-media-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.admin-media-tile{position:relative;display:block;min-width:0;overflow:hidden;border-radius:11px;background:#0d1022;color:#fff;text-decoration:none}
+.admin-media-tile img,.admin-media-tile video{display:block;width:100%;height:112px;object-fit:cover}
+.admin-media-tile small{display:block;padding:6px;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#d9d5ee}
+.admin-video-tag{position:absolute;top:7px;left:7px;padding:4px 6px;border-radius:6px;background:#000b;font-size:9px}
+.admin-media-placeholder{height:112px;display:grid;place-items:center;color:#bcb9d4;font-weight:800}
+.admin-no-media{grid-column:1/-1;padding:18px;text-align:center;color:#bcb9d4}
+@media(max-width:600px){.admin-user-grid{grid-template-columns:1fr}.admin-media-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.admin-media-tile img,.admin-media-tile video{height:95px}}
+</style>
+</body></html>
