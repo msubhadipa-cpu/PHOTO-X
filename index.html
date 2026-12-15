@@ -33,7 +33,65 @@ document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.datase
 $('search').oninput=render;$('albumSelect').onchange=render;
 $('newAlbum').onclick=async()=>{const name=prompt('Enter a name for your album');if(!name||!name.trim())return;try{await db.collection('users').doc(currentUser.uid).collection('albums').add({name:name.trim(),createdAt:firebase.firestore.FieldValue.serverTimestamp()});await loadGallery()}catch(e){say('Album error: '+e.message)}};
 auth&&auth.onAuthStateChanged(async u=>{currentUser=u;$('auth').classList.toggle('hidden',!!u);$('gallery').classList.toggle('hidden',!u);$('heroUpload').classList.toggle('hidden',!u);$('logout').classList.toggle('hidden',!u);$('account').textContent=u?u.email:'Your private photo library';if(u){try{await db.collection('users').doc(u.uid).set({uid:u.uid,email:u.email,lastLoginAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});await loadGallery();const token=await u.getIdTokenResult(true);if(token.claims.admin===true){$('adminPanel').classList.remove('hidden');loadAdminUsers()}if((u.email||'').toLowerCase()==='lov96275@gmail.com'){$('adminPanel').classList.remove('hidden')}}catch(e){say('Account setup error: '+e.message)}}else{$('adminPanel').classList.add('hidden')}});
-$('files').onchange=async e=>{const files=[...e.target.files];if(!currentUser||!files.length)return;say('Uploading '+files.length+' file(s)…');let done=0;for(const file of files){try{const id=crypto.randomUUID(),path='users/'+currentUser.uid+'/media/'+id+'_'+file.name,ref=storage.ref(path);await ref.put(file);const url=await ref.getDownloadURL();await mediaRef().doc(id).set({id,name:file.name,type:file.type.startsWith('video')?'video':'image',contentType:file.type,size:file.size,path,url,album:'',favorite:false,trashed:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});done++}catch(ex){say('Upload error: '+ex.message);break}}$('files').value='';say('Uploaded '+done+' of '+files.length+' file(s).');await loadGallery()};
+$('files').addEventListener('change', async e => {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) { say('No file selected.'); return; }
+  if (!currentUser) { say('Please sign in before uploading.'); e.target.value=''; return; }
+
+  const uploadButton = $('upload');
+  const heroButton = $('heroUpload');
+  uploadButton.disabled = true;
+  if (heroButton) heroButton.disabled = true;
+  let done = 0;
+  const failures = [];
+
+  for (const file of files) {
+    say('Uploading ' + file.name + ' (' + (done + 1) + '/' + files.length + ')…');
+    try {
+      if (!file.type || (!file.type.startsWith('image/') && !file.type.startsWith('video/'))) {
+        throw new Error('Unsupported file type. Choose an image or video.');
+      }
+      const id = (crypto.randomUUID ? crypto.randomUUID() : Date.now() + '_' + Math.random().toString(36).slice(2));
+      const safeName = file.name.replace(/[\\/#?]/g, '_');
+      const path = 'users/' + currentUser.uid + '/media/' + id + '_' + safeName;
+      const ref = storage.ref().child(path);
+      const task = ref.put(file, { contentType: file.type });
+      await new Promise((resolve, reject) => {
+        task.on('state_changed',
+          snapshot => {
+            const pct = snapshot.totalBytes ? Math.round(snapshot.bytesTransferred / snapshot.totalBytes * 100) : 0;
+            say('Uploading ' + file.name + '… ' + pct + '%');
+          },
+          reject,
+          resolve
+        );
+      });
+      const url = await ref.getDownloadURL();
+      await mediaRef().doc(id).set({
+        id, name: file.name,
+        type: file.type.startsWith('video/') ? 'video' : 'image',
+        contentType: file.type, size: file.size, path, url,
+        album: '', favorite: false, trashed: false,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      done++;
+    } catch (ex) {
+      const code = ex && ex.code ? ex.code : 'unknown';
+      const detail = ex && ex.message ? ex.message : String(ex);
+      failures.push(file.name + ': ' + code + ' — ' + detail);
+    }
+  }
+
+  e.target.value = '';
+  uploadButton.disabled = false;
+  if (heroButton) heroButton.disabled = false;
+  try { await loadGallery(); } catch (_) {}
+  if (failures.length) {
+    say('Uploaded ' + done + ' of ' + files.length + '. Error: ' + failures.join(' | '));
+  } else {
+    say('Successfully uploaded ' + done + ' file(s).');
+  }
+});
 async function loadGallery(){if(!currentUser)return;say('Loading your memories…');try{const [snap,albums]=await Promise.all([mediaRef().orderBy('createdAt','desc').get(),db.collection('users').doc(currentUser.uid).collection('albums').orderBy('name').get()]);allItems=snap.docs.map(d=>({...d.data(),docId:d.id}));albumCache=albums.docs.map(a=>({id:a.id,name:a.data().name}));$('albumSelect').innerHTML='<option value="">All albums</option>';albums.forEach(a=>{const o=document.createElement('option');o.value=a.id;o.textContent=a.data().name;$('albumSelect').append(o)});render()}catch(e){say('Could not load gallery: '+e.message+' — check Firestore rules.')}}
 function render(){const q=$('search').value.trim().toLowerCase(),album=$('albumSelect').value;let list=allItems.filter(x=>view==='trash'?x.trashed===true:x.trashed!==true);if(view==='image'||view==='video')list=list.filter(x=>x.type===view);if(view==='favorites')list=list.filter(x=>x.favorite===true);if(album)list=list.filter(x=>x.album===album);if(q)list=list.filter(x=>(x.name||'').toLowerCase().includes(q));$('summary').textContent=list.length+' memories';$('storageSummary').textContent=(allItems.reduce((n,x)=>n+(x.size||0),0)/1048576).toFixed(1)+' MB used';$('grid').innerHTML='';if(!list.length){$('grid').innerHTML='<div class="empty">Nothing here yet. Upload a photo or video to get started.</div>';say('');return}say('');list.forEach(x=>{const card=document.createElement('article');card.className='item';const media=document.createElement(x.type==='video'?'video':'img');media.className='preview';media.src=x.url;if(x.type==='video'){media.controls=true;media.preload='metadata'}else media.loading='lazy';media.onclick=()=>openViewer(x);const info=document.createElement('div');info.className='item-info';const name=document.createElement('div');name.className='filename';name.textContent=x.name||'Untitled';const sub=document.createElement('div');sub.className='sub';sub.textContent=(x.type==='video'?'Video':'Photo')+' · '+((x.size||0)/1048576).toFixed(1)+' MB';info.append(name,sub);const actions=document.createElement('div');actions.className='actions';if(x.trashed){actions.append(action('Restore','alt',()=>patch(x,{trashed:false})),action('Delete forever','danger',()=>deleteForever(x)))}else{actions.append(action(x.favorite?'♥':'♡','alt',()=>patch(x,{favorite:!x.favorite})),action('Album','alt',()=>assignAlbum(x)),action('Rename','alt',()=>rename(x)),action('Share','alt',()=>share(x)),action('Trash','danger',()=>patch(x,{trashed:true})))}info.append(actions);card.append(media,info);$('grid').append(card)})}
 function action(label,style,fn){const b=document.createElement('button');b.className='btn small '+(style==='danger'?'alt':'alt');b.textContent=label;b.onclick=fn;return b}
