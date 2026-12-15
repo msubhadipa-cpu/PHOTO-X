@@ -1,12 +1,12 @@
 # Photo X
 
-Responsive photo and video gallery powered by Firebase Authentication, Cloud Firestore and Firebase Storage.
+Responsive photo and video gallery powered by Firebase Authentication, Cloud Firestore and private Supabase Storage.
 
 ## Features
 - Email/password sign-up and sign-in
 - Google sign-in and password reset
 - Private per-user media gallery
-- Upload photos and videos to Firebase Storage
+- Upload photos and videos to private Supabase Storage using Firebase Auth JWTs
 - Store media metadata in Cloud Firestore
 - Responsive mobile-friendly interface
 
@@ -36,3 +36,37 @@ One-time GitHub setup:
 After that, pushing changes to `functions/`, `firebase.json`, `firestore.rules`, or `storage.rules` triggers backend deployment. You can also run it manually from **Actions → Deploy Photo X Firebase Backend → Run workflow**.
 
 GitHub Pages and Firebase backend are separate deployments: a successful Pages run does not mean Cloud Functions have been deployed.
+
+
+## Photo X free upload setup (Firebase Auth + Supabase Storage)
+
+Photo uploads do **not** require Firebase Cloud Functions or the Firebase Blaze plan. The web app passes the signed-in Firebase ID token to Supabase Storage. Supabase must trust the Firebase project and enforce per-user Storage policies.
+
+### 1. Enable Firebase as a Supabase third-party auth provider
+
+In Supabase Dashboard, open **Authentication → Third-Party Auth → Add provider → Firebase** and enter Firebase project ID:
+
+`photo-x-153ae`
+
+Save the integration. Official guide: https://supabase.com/docs/guides/auth/third-party/firebase-auth
+
+### 2. Apply private Storage policies
+
+Open Supabase **SQL Editor** and run the complete contents of `supabase-storage-policies.sql`.
+
+These policies:
+- keep bucket `photo-x-media` private;
+- accept only Firebase ID tokens issued for project `photo-x-153ae`;
+- allow each user to read, upload, update, and delete only inside their own Firebase UID folder.
+
+### 3. Confirm bucket settings
+
+In Storage → Buckets, confirm the bucket name is exactly `photo-x-media`, keep it **private**, and retain the 50 MB file limit. Allowed MIME types should include `image/*` and `video/*`.
+
+### 4. Test
+
+Sign out of Photo X, sign in again, upload one small JPG, then refresh the gallery. If it fails, the app now displays the HTTP status and a targeted hint.
+
+### Note about Firebase Functions
+
+The optional Firebase Functions in `functions/` still support the Admin Console (user listing, account disable, and initial Super Admin claim). Deploying those functions requires the Firebase Blaze plan. They are no longer required for normal photo/video uploads. Do not enable billing just to test uploads.
