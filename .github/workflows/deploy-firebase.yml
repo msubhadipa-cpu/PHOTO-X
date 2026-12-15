@@ -36,4 +36,4 @@ jobs:
         run: npm install
 
       - name: Deploy Firebase Functions and security rules
-        run: firebase deploy --project photo-x-153ae --only functions,firestore:rules,storage
+        run: firebase deploy --project photo-x-153ae --only functions,firestore:rules
