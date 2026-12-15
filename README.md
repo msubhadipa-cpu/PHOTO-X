@@ -21,3 +21,18 @@ Never add service-account keys or private admin credentials to this public repos
 
 ## Deploy
 The workflow in `.github/workflows/deploy.yml` deploys the root directory to GitHub Pages on every push to `main`. In Repository Settings → Pages, choose **GitHub Actions** as the deployment source if GitHub asks for it.
+
+## Automatic Firebase backend deployment from GitHub
+
+The workflow `.github/workflows/deploy-firebase.yml` deploys Cloud Functions and Firebase Security Rules when backend files change.
+
+One-time GitHub setup:
+1. In Google Cloud / Firebase, create a deployment service account for project `photo-x-153ae` and grant the Firebase deployment permissions it needs.
+2. Create a JSON key for that service account.
+3. In GitHub, open **Settings → Secrets and variables → Actions → New repository secret**.
+4. Name the secret exactly `FIREBASE_SERVICE_ACCOUNT_PHOTO_X_153AE` and paste the JSON key as its value. Never commit this key to the repository or share it in chat.
+5. Ensure the Firebase project has the billing plan required for Cloud Functions deployment.
+
+After that, pushing changes to `functions/`, `firebase.json`, `firestore.rules`, or `storage.rules` triggers backend deployment. You can also run it manually from **Actions → Deploy Photo X Firebase Backend → Run workflow**.
+
+GitHub Pages and Firebase backend are separate deployments: a successful Pages run does not mean Cloud Functions have been deployed.
