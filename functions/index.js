@@ -22,6 +22,21 @@ exports.bootstrapSuperAdmin=onCall(async request=>{
   return {success:true,message:'Super Admin enabled. Sign out and sign in again.'};
 });
 
+
+// Give each signed-in Firebase user the role Supabase Storage requires.
+// The caller can only update their own Firebase user's custom claims.
+exports.ensureSupabaseRole=onCall(async request=>{
+  if(!request.auth) throw new HttpsError('unauthenticated','Sign in required.');
+  const user=await getAuth().getUser(request.auth.uid);
+  if(user.customClaims?.role!=='authenticated'){
+    await getAuth().setCustomUserClaims(user.uid,{
+      ...(user.customClaims||{}),
+      role:'authenticated'
+    });
+  }
+  return {success:true};
+});
+
 // Paginated user listing; the dashboard requests every page and searches locally.
 exports.adminListUsers=onCall(async request=>{
   await requireAdmin(request);
