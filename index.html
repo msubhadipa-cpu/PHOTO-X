@@ -135,6 +135,13 @@ header.top{position:sticky;top:0;z-index:4;padding:10px 0;background:#f8f5ffed;b
   <input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp" class="hidden">
   <div class="profile-phone"><label for="profilePhone">Mobile number</label><div class="phone-row"><span class="country-code">+91</span><input id="profilePhone" type="tel" inputmode="numeric" maxlength="10" placeholder="10-digit mobile number" autocomplete="tel-national"><button id="saveProfile" class="btn">Save</button></div><p id="profileMessage" class="profile-note" aria-live="polite">Your number is saved to your private profile. It is not phone-verified.</p></div>
 </section>
+<nav id="photoXWebNav" class="px-web-nav hidden" aria-label="Website navigation">
+ <button type="button" class="px-web-link active" data-dest="photos">▦ <span>Photos</span></button>
+ <button type="button" class="px-web-link" data-dest="albums">▣ <span>Albums</span></button>
+ <button type="button" class="px-web-link" data-dest="search">⌕ <span>Search</span></button>
+ <button type="button" class="px-web-link" data-dest="favorites">♡ <span>Favourites</span></button>
+ <button type="button" class="px-web-link" data-dest="you">♙ <span>Account</span></button>
+ </nav>
 <div id="announcementFeed"></div>
 <section id="gallery" class="hidden">
 <div class="top"><div><h2 id="greeting">Your gallery</h2><div class="stats"><span id="summary">0 memories</span><span id="storageSummary"></span></div></div><button class="btn" id="upload">＋ Upload</button></div>
@@ -194,6 +201,39 @@ $('avatarFile').addEventListener('change',async e=>{const file=e.target.files?.[
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('active',x===b));render()});
 $('search').oninput=render;$('albumSelect').onchange=render;
 $('newAlbum').onclick=async()=>{const name=prompt('Enter a name for your album');if(!name||!name.trim())return;try{await db.collection('users').doc(currentUser.uid).collection('albums').add({name:name.trim(),createdAt:firebase.firestore.FieldValue.serverTimestamp()});await loadGallery()}catch(e){say('Album error: '+e.message)}};
+
+// Detect installed Android/PWA app separately from Chrome/browser mode.
+(function(){
+ const standalone=window.matchMedia('(display-mode: standalone)').matches ||
+   window.matchMedia('(display-mode: fullscreen)').matches ||
+   window.navigator.standalone===true;
+ document.body.classList.toggle('px-installed-mode',standalone);
+ document.body.classList.toggle('px-browser-mode',!standalone);
+ $('photoXBottomNav')?.classList.toggle('hidden',!standalone);
+ $('photoXWebNav')?.classList.toggle('hidden',standalone);
+ const navSelector=standalone?'.px-nav-item':'.px-web-link';
+ document.querySelectorAll(navSelector).forEach(button=>{
+   button.addEventListener('click',()=>{
+     const dest=button.dataset.dest;
+     document.querySelectorAll(navSelector).forEach(b=>b.classList.toggle('active',b===button));
+     if(dest==='photos'){
+       document.querySelector('#gallery .tab[data-view="all"]')?.click();
+       window.scrollTo({top:0,behavior:'smooth'});
+     }else if(dest==='albums'){
+       $('albumSelect')?.scrollIntoView({behavior:'smooth',block:'center'});
+     }else if(dest==='search'){
+       window.scrollTo({top:0,behavior:'smooth'});
+       window.setTimeout(()=>$('search')?.focus({preventScroll:true}),220);
+     }else if(dest==='favorites'){
+       document.querySelector('#gallery .tab[data-view="favorites"]')?.click();
+       $('gallery')?.scrollIntoView({behavior:'smooth',block:'start'});
+     }else if(dest==='you'){
+       $('profileCard')?.scrollIntoView({behavior:'smooth',block:'start'});
+     }
+   });
+ });
+})();
+
 function setPhotoXNavActive(dest){
   document.querySelectorAll('.px-nav-item').forEach(button=>{
     const active=button.dataset.dest===dest;
@@ -658,4 +698,45 @@ body{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 @media(min-width:700px){.px-bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:min(100%,580px);border:1px solid #ffffff18;border-bottom:0;border-radius:22px 22px 0 0}}
 @media(max-width:360px){.px-nav-indicator{width:54px}.px-nav-label{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.px-nav-indicator{transition:none}}
-</style><style id="photo-x-version-five">.px-version-chip{display:inline-flex;align-items:center;margin-left:8px;padding:4px 8px;border-radius:999px;background:linear-gradient(110deg,#6847eb,#df3cae);color:#fff;font-size:10px;font-weight:800;letter-spacing:.6px;vertical-align:middle;box-shadow:0 3px 12px #df3cae44}</style></body></html>
+</style><style id="photo-x-version-five">.px-version-chip{display:inline-flex;align-items:center;margin-left:8px;padding:4px 8px;border-radius:999px;background:linear-gradient(110deg,#6847eb,#df3cae);color:#fff;font-size:10px;font-weight:800;letter-spacing:.6px;vertical-align:middle;box-shadow:0 3px 12px #df3cae44}</style><style id="photo-x-platform-specific-ui">
+/* Chrome / browser website layout */
+.px-web-nav{position:sticky;top:0;z-index:1000;display:flex;align-items:center;gap:8px;margin:12px 0 18px;padding:10px 12px;border:1px solid #26365b;border-radius:18px;background:#101a34ee;backdrop-filter:blur(16px);box-shadow:0 10px 28px #0003;overflow-x:auto;scrollbar-width:none}
+.px-web-nav::-webkit-scrollbar{display:none}
+.px-web-link{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 17px;border:0;border-radius:12px;background:transparent;color:#c8d4f2;font:600 14px system-ui;white-space:nowrap;cursor:pointer}
+.px-web-link.active{background:linear-gradient(110deg,#6548e8,#b23d9f);color:#fff}
+.px-web-nav.hidden{display:none!important}
+.px-bottom-nav{display:none!important}
+body.px-browser-mode{padding-bottom:20px!important}
+body.px-browser-mode .shell{max-width:1320px}
+body.px-browser-mode .hero{border:1px solid #ffffff18;box-shadow:0 18px 50px #02071866}
+body.px-browser-mode #gallery{padding-bottom:20px}
+body.px-browser-mode #grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))!important}
+body.px-browser-mode #gallery .tabs{flex-wrap:wrap}
+/* Installed Android / PWA app layout */
+body.px-installed-mode{background:#080d1d!important;color:#f5f7ff!important;overscroll-behavior-y:contain}
+body.px-installed-mode .shell{max-width:760px;padding:12px 14px 12px}
+body.px-installed-mode header.top{position:sticky;top:0;z-index:800;padding:9px 4px;background:#080d1deF!important;backdrop-filter:blur(18px)}
+body.px-installed-mode .brand{font-size:22px}
+body.px-installed-mode .brand span{color:#fff!important}
+body.px-installed-mode .hero{display:none!important}
+body.px-installed-mode .px-web-nav{display:none!important}
+body.px-installed-mode .px-bottom-nav{display:grid!important}
+body.px-installed-mode #gallery{margin-top:8px;padding-bottom:12px}
+body.px-installed-mode #gallery>.top{position:sticky;top:70px;z-index:700;padding:10px 0;background:#080d1df2}
+body.px-installed-mode #gallery h2{font-size:23px;color:#fff}
+body.px-installed-mode #gallery .stats{color:#aebbd9}
+body.px-installed-mode #gallery .tabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin:12px -14px;padding:0 14px 7px}
+body.px-installed-mode #gallery .tabs::-webkit-scrollbar{display:none}
+body.px-installed-mode #gallery .tabs .tab{flex:0 0 auto;border-radius:999px;background:#172443;color:#d8e3ff;border:1px solid #2d416c}
+body.px-installed-mode #gallery .tabs .tab.active{background:#315eae;color:#fff;border-color:#76a8ff}
+body.px-installed-mode #grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+body.px-installed-mode #grid .item{border-radius:17px;background:#111d38;border:1px solid #2b3c63;overflow:hidden}
+body.px-installed-mode #grid .preview{height:clamp(125px,39vw,190px);background:#1c2b4e}
+body.px-installed-mode #grid .item-info{padding:10px;color:#fff}
+body.px-installed-mode #grid .filename{color:#fff}
+body.px-installed-mode #grid .sub{color:#b4c2e0}
+body.px-installed-mode #profileCard,body.px-installed-mode #adminPanel{border-radius:20px}
+body.px-installed-mode .px-bottom-nav{padding-bottom:calc(8px + env(safe-area-inset-bottom));min-height:82px}
+body.px-installed-mode .modal{padding:8px}
+@media(max-width:380px){body.px-installed-mode .shell{padding-left:10px;padding-right:10px}}
+</style></body></html>
