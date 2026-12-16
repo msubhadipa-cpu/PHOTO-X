@@ -117,6 +117,87 @@ body[data-auth-state="signed-out"] #auth{display:grid}
  body.px-installed-mode .empty{padding:18px 14px!important;min-height:0!important}
  body.px-installed-mode .px-bottom-nav{left:0!important;right:0!important;bottom:0!important;width:100%!important;border-radius:18px 18px 0 0!important}
 }
+
+/* Final Android app layout: use the device width, keep content compact, let empty space remain natural. */
+@media(max-width:700px){
+ html,body{width:100%!important;max-width:100%!important;min-width:0!important;overflow-x:hidden!important}
+ body.px-installed-mode{
+  min-height:100dvh!important;
+  padding:0 0 calc(78px + env(safe-area-inset-bottom))!important;
+  margin:0!important;
+  background:#080d1d!important;
+  font-size:15px!important;
+  -webkit-text-size-adjust:100%!important;
+ }
+ body.px-installed-mode .shell{
+  display:flex!important;flex-direction:column!important;
+  width:100%!important;max-width:none!important;min-height:100dvh!important;
+  margin:0!important;padding:0 14px calc(12px + env(safe-area-inset-bottom))!important;
+ }
+ body.px-installed-mode header.top{
+  position:relative!important;top:auto!important;flex:0 0 auto!important;
+  width:calc(100% + 28px)!important;margin:0 -14px 12px!important;
+  min-height:62px!important;padding:8px 14px!important;
+  display:flex!important;flex-wrap:nowrap!important;gap:10px!important;
+  border:0!important;border-bottom:1px solid #ffffff18!important;border-radius:0!important;
+  background:#0a1028!important;
+ }
+ body.px-installed-mode .px-menu-button{width:42px!important;height:42px!important;flex-basis:42px!important}
+ body.px-installed-mode .brand{min-width:0!important;flex:1 1 auto!important;font-size:20px!important;white-space:nowrap!important}
+ body.px-installed-mode .brand img{width:38px!important;height:38px!important;margin-right:5px!important}
+ body.px-installed-mode header.top>.row{flex:0 0 auto!important;gap:6px!important}
+ body.px-installed-mode #logout{min-height:38px!important;padding:7px 10px!important;font-size:12px!important;white-space:nowrap!important}
+ body.px-installed-mode #gallery{
+  display:block!important;flex:1 0 auto!important;width:100%!important;max-width:none!important;
+  min-height:0!important;margin:0!important;padding:0 0 12px!important;
+ }
+ body.px-installed-mode #gallery>.top{
+  position:static!important;top:auto!important;display:flex!important;
+  flex-direction:row!important;align-items:center!important;justify-content:space-between!important;
+  width:100%!important;margin:0 0 10px!important;padding:4px 0 11px!important;
+  gap:10px!important;background:transparent!important;border-bottom:1px solid #ffffff18!important;
+ }
+ body.px-installed-mode #gallery h2{font-size:22px!important;line-height:1.2!important;margin:0 0 4px!important}
+ body.px-installed-mode #gallery .stats{font-size:11px!important;gap:9px!important}
+ body.px-installed-mode #upload{flex:0 0 auto!important;min-height:42px!important;padding:8px 12px!important;font-size:13px!important}
+ body.px-installed-mode .toolbar{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  width:100%!important;gap:8px!important;margin:10px 0!important;
+ }
+ body.px-installed-mode #search{width:100%!important;max-width:none!important;min-height:44px!important}
+ body.px-installed-mode .toolbar .row{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:8px!important;width:100%!important}
+ body.px-installed-mode #albumSelect{min-width:0!important;width:100%!important;min-height:42px!important}
+ body.px-installed-mode #newAlbum{min-height:42px!important;padding:8px 10px!important;font-size:12px!important}
+ body.px-installed-mode #gallery .tabs{
+  position:static!important;inset:auto!important;display:flex!important;flex-wrap:nowrap!important;
+  width:100%!important;max-width:100%!important;overflow-x:auto!important;
+  margin:8px 0 10px!important;padding:0 0 7px!important;gap:7px!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  scrollbar-width:none!important;
+ }
+ body.px-installed-mode #gallery .tabs::-webkit-scrollbar{display:none!important}
+ body.px-installed-mode #gallery .tabs .tab{
+  flex:0 0 auto!important;min-height:38px!important;padding:7px 12px!important;
+  font-size:12px!important;white-space:nowrap!important;
+ }
+ body.px-installed-mode #message{margin:6px 0!important;padding:8px 10px!important}
+ body.px-installed-mode #grid{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  width:100%!important;gap:9px!important;margin:8px 0 0!important;padding:0!important;
+  min-height:0!important;align-content:start!important;
+ }
+ body.px-installed-mode #grid .preview{height:clamp(130px,42vw,190px)!important}
+ body.px-installed-mode #grid .empty{grid-column:1/-1!important;padding:18px 14px!important;margin:0!important}
+ body.px-installed-mode .px-bottom-nav{
+  position:fixed!important;left:0!important;right:0!important;bottom:0!important;
+  z-index:9999!important;width:100%!important;max-width:none!important;
+  min-height:74px!important;padding:5px 8px calc(5px + env(safe-area-inset-bottom))!important;
+  border-radius:18px 18px 0 0!important;
+  background:#202124f5!important;backdrop-filter:blur(18px)!important;
+ }
+ body.px-installed-mode .px-nav-item{min-height:58px!important;font-size:11px!important}
+ body.px-installed-mode .px-nav-indicator{height:30px!important}
+}
 </style></head><body><div class="shell">
 <header class="top"><button type="button" id="photoXMenuButton" class="px-menu-button" aria-label="Open menu" aria-expanded="false">☰</button><div class="brand"><img src="./photo-x-logo.svg" alt="Photo X logo" style="width:54px;height:54px;object-fit:contain;vertical-align:middle;border-radius:14px;margin-right:9px"> <span>Photo X</span><span class="px-version-chip">V5</span></div><div class="row"><span id="account" class="muted">Your private photo library</span><button id="installApp" class="btn alt hidden">Install App</button><button id="logout" class="btn alt hidden">Sign out</button></div></header>
 <section class="hero"><div><h1>Your memories.<br>All in one place.</h1><p>Keep your photos and videos beautifully organized.</p></div><button class="btn hidden" id="heroUpload">＋ Upload memories</button></section>
