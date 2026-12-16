@@ -268,21 +268,40 @@ $('newAlbum').onclick=async()=>{const name=prompt('Enter a name for your album')
  document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
  const update=()=>{const u=currentUser;const logged=!!u;$('pxDrawerLogin').classList.toggle('hidden',logged);$('pxDrawerLogout').classList.toggle('hidden',!logged);$('pxDrawerName').textContent=logged?(u.displayName||'Photo X User'):'Welcome to Photo X';$('pxDrawerEmail').textContent=logged?(u.email||'Signed in'):'Sign in to your account';$('pxDrawerAvatar')?.replaceChildren();$('pxDrawerAdmin').classList.toggle('hidden',!logged||((u.email||'').toLowerCase()!=='lov96275@gmail.com'));};
  window.photoXUpdateDrawer=update;
- $('pxDrawerLogin').addEventListener('click',()=>{close();$('auth').scrollIntoView({behavior:'smooth',block:'start'});$('email').focus({preventScroll:true})});
+ $('pxDrawerLogin').addEventListener('click',()=>{close();window.setPhotoXPage('signin');window.setTimeout(()=>$('email').focus({preventScroll:true}),150)});
  $('pxDrawerLogout').addEventListener('click',()=>{$('logout').click();close()});
  document.querySelectorAll('[data-menu]').forEach(btn=>btn.addEventListener('click',()=>{
   const dest=btn.dataset.menu;close();
-  if(dest==='photos'){document.querySelector('#gallery .tab[data-view="all"]')?.click();$('gallery').scrollIntoView({behavior:'smooth'});}
-  if(dest==='videos'){document.querySelector('#gallery .tab[data-view="video"]')?.click();$('gallery').scrollIntoView({behavior:'smooth'});}
-  if(dest==='albums'){$('albumSelect').scrollIntoView({behavior:'smooth',block:'center'});}
-  if(dest==='favorites'){document.querySelector('#gallery .tab[data-view="favorites"]')?.click();$('gallery').scrollIntoView({behavior:'smooth'});}
-  if(dest==='trash'){document.querySelector('#gallery .tab[data-view="trash"]')?.click();$('gallery').scrollIntoView({behavior:'smooth'});}
-  if(dest==='search'){$('search').scrollIntoView({behavior:'smooth',block:'center'});$('search').focus({preventScroll:true});}
-  if(dest==='profile'||dest==='settings'){$('profileCard').scrollIntoView({behavior:'smooth',block:'start'});}
-  if(dest==='admin'){$('adminPanel').scrollIntoView({behavior:'smooth',block:'start'});}
+  if(dest==='admin'&&(!currentUser||!currentUser.emailVerified||(currentUser.email||'').toLowerCase()!=='lov96275@gmail.com')){window.setPhotoXPage('signin');return;}
+  const map={photos:'photos',videos:'videos',albums:'albums',favorites:'favorites',trash:'trash',search:'search',profile:'profile',settings:'profile',admin:'admin'};
+  window.setPhotoXPage(map[dest]||'photos');
+  if(dest==='search')window.setTimeout(()=>$('search')?.focus({preventScroll:true}),180);
  }));
 })();
 
+// Single-screen navigation: show only the selected Photo X area.
+window.setPhotoXPage=function(view){
+ const u=currentUser;
+ if(view==='admin'&&(!u||!u.emailVerified||(u.email||'').toLowerCase()!=='lov96275@gmail.com'))view='signin';
+ const ids=['hero','auth','profileCard','announcementFeed','gallery','adminPanel'];
+ ids.forEach(id=>{const el=$(id);if(el)el.classList.add('hidden');});
+ document.querySelector('.admin-announcement-box')?.classList.add('hidden');
+ const show=id=>$(id)?.classList.remove('hidden');
+ if(view==='signin'){show('auth');}
+ else if(view==='admin'){show('adminPanel');document.querySelector('.admin-announcement-box')?.classList.remove('hidden');}
+ else if(view==='profile'){show('profileCard');}
+ else{
+   show('gallery');show('announcementFeed');
+   const tab=view==='videos'?'video':view==='favorites'?'favorites':view==='trash'?'trash':'all';
+   document.querySelector('#gallery .tab[data-view="'+tab+'"]')?.click();
+   if(view==='albums')$('albumSelect')?.focus({preventScroll:true});
+   if(view==='search')$('search')?.focus({preventScroll:true});
+ }
+ document.body.dataset.pxPage=view;
+ const nav=view==='videos'||view==='trash'?'photos':view==='profile'?'you':view;
+ if(typeof setPhotoXNavActive==='function')setPhotoXNavActive(nav);
+ window.scrollTo({top:0,behavior:'auto'});
+};
 function setPhotoXNavActive(dest){
   document.querySelectorAll('.px-nav-item').forEach(button=>{
     const active=button.dataset.dest===dest;
@@ -291,28 +310,14 @@ function setPhotoXNavActive(dest){
     else button.removeAttribute('aria-current');
   });
 }
-document.querySelectorAll('.px-nav-item').forEach(button=>{
-  button.addEventListener('click',()=>{
-    const dest=button.dataset.dest;
-    setPhotoXNavActive(dest);
-    if(dest==='photos'){
-      document.querySelector('#gallery .tab[data-view="all"]')?.click();
-      window.scrollTo({top:0,behavior:'smooth'});
-    }else if(dest==='albums'){
-      $('albumSelect')?.scrollIntoView({behavior:'smooth',block:'center'});
-    }else if(dest==='search'){
-      window.scrollTo({top:0,behavior:'smooth'});
-      window.setTimeout(()=>$('search')?.focus({preventScroll:true}),220);
-    }else if(dest==='favorites'){
-      document.querySelector('#gallery .tab[data-view="favorites"]')?.click();
-      $('gallery')?.scrollIntoView({behavior:'smooth',block:'start'});
-    }else if(dest==='you'){
-      $('profileCard')?.scrollIntoView({behavior:'smooth',block:'start'});
-    }
-  });
+document.querySelectorAll('.px-nav-item,.px-web-link').forEach(button=>{
+ button.addEventListener('click',()=>{
+  const dest=button.dataset.dest;
+  window.setPhotoXPage(dest==='you'?'profile':dest);
+ });
 });
 
-auth&&auth.onAuthStateChanged(async u=>{currentUser=u;window.photoXUpdateDrawer?.();$('photoXBottomNav').classList.toggle('hidden',!u);$('auth').classList.toggle('hidden',!!u);$('gallery').classList.toggle('hidden',!u);$('profileCard').classList.toggle('hidden',!u);$('heroUpload').classList.toggle('hidden',!u);$('logout').classList.toggle('hidden',!u);$('account').textContent=u?u.email:'Your private photo library';if(u){try{await loadAnnouncements();say('Connecting Firebase account to Supabase Storage…');await u.getIdToken(true);const profileSnap=await userDoc().get();const profile=profileSnap.exists?profileSnap.data():{};await userDoc().set({uid:u.uid,email:u.email,lastLoginAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});$('profileName').textContent=profile.displayName||u.displayName||'Photo X User';$('profileEmail').textContent=u.email||'';$('profilePhone').value=profile.phoneNumber||'';if(profile.avatarPath){const {data,error}=await supabaseClient.storage.from(SUPABASE_BUCKET).createSignedUrl(profile.avatarPath,3600);if(!error&&data?.signedUrl)$('profileAvatar').src=data.signedUrl}await loadGallery();const token=await u.getIdTokenResult(true);if((u.email||'').toLowerCase()==='lov96275@gmail.com' && token.claims.email_verified===true){$('adminPanel').classList.remove('hidden');loadAdminUsers()}else{$('adminPanel').classList.add('hidden')}}catch(e){say('Account setup error: '+e.message)}}else{$('adminPanel').classList.add('hidden')}});
+auth&&auth.onAuthStateChanged(async u=>{currentUser=u;window.photoXUpdateDrawer?.();$('photoXBottomNav').classList.toggle('hidden',!u);$('auth').classList.toggle('hidden',!!u);$('gallery').classList.toggle('hidden',!u);$('profileCard').classList.toggle('hidden',!u);$('heroUpload').classList.toggle('hidden',!u);window.setPhotoXPage(u?'photos':'signin');$('logout').classList.toggle('hidden',!u);$('account').textContent=u?u.email:'Your private photo library';if(u){try{await loadAnnouncements();say('Connecting Firebase account to Supabase Storage…');await u.getIdToken(true);const profileSnap=await userDoc().get();const profile=profileSnap.exists?profileSnap.data():{};await userDoc().set({uid:u.uid,email:u.email,lastLoginAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});$('profileName').textContent=profile.displayName||u.displayName||'Photo X User';$('profileEmail').textContent=u.email||'';$('profilePhone').value=profile.phoneNumber||'';if(profile.avatarPath){const {data,error}=await supabaseClient.storage.from(SUPABASE_BUCKET).createSignedUrl(profile.avatarPath,3600);if(!error&&data?.signedUrl)$('profileAvatar').src=data.signedUrl}await loadGallery();const token=await u.getIdTokenResult(true);if((u.email||'').toLowerCase()==='lov96275@gmail.com' && token.claims.email_verified===true){$('adminPanel').classList.remove('hidden');loadAdminUsers()}else{$('adminPanel').classList.add('hidden')}}catch(e){say('Account setup error: '+e.message)}}else{$('adminPanel').classList.add('hidden')}});
 $('files').addEventListener('change', async e => {
   const files=Array.from(e.target.files||[]);
   if(!files.length)return;
