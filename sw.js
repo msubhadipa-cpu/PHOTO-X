@@ -1,4 +1,4 @@
-const CACHE = 'photo-x-shell-v5-2';
+const CACHE = 'photo-x-shell-v5-3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './photo-x-logo.svg'];
 
 self.addEventListener('install', event => {
