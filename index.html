@@ -221,7 +221,49 @@ body[data-auth-state="signed-out"] #auth{display:grid}
  body.px-installed-mode #photoXBottomNav.hidden{display:none!important}
  body.px-installed-mode #photoXBottomNav:not(.hidden){display:grid!important}
 }
-</style></head><body><div class="shell">
+</style><style id="photo-x-neon-theme">
+/* Neon Private Cloud visual refresh — presentation only; existing app markup and JS integrations are preserved. */
+:root{
+ --bg-primary:#0f1123;--bg-secondary:#17152f;--accent-primary:#7046e8;--accent-secondary:#e84eaa;
+ --text-main:#fff;--text-muted:#a5aec7;--glow-cyan:rgba(0,240,255,.24);--glow-pink:rgba(232,78,170,.24);
+ --px-ink:#f5f4ff;--px-muted:#a5aec7;--px-orange:#e84eaa;
+ color-scheme:dark;
+}
+html,body{background:#0f1123!important;color:#f5f4ff!important}
+body{background:radial-gradient(ellipse at 12% 0%,rgba(112,70,232,.20),transparent 42%),radial-gradient(ellipse at 90% 12%,rgba(232,78,170,.12),transparent 38%),#0f1123!important}
+.shell{color:#f5f4ff}
+header.top{background:rgba(23,21,47,.88)!important;border:1px solid rgba(112,70,232,.30)!important;border-radius:18px!important;backdrop-filter:blur(14px)}
+.brand,.brand span{color:#fff!important}
+.hero{background:linear-gradient(125deg,#342064,#4b2675 58%,#772c70)!important;border:1px solid rgba(232,78,170,.25);box-shadow:0 14px 38px rgba(112,70,232,.22)!important}
+.hero p,.muted,.sub,.profile-note,.auth-hint{color:#a5aec7!important}
+.auth,.panel,.profile-card,.storage-card{background:linear-gradient(145deg,rgba(23,21,47,.97),rgba(15,17,35,.97))!important;color:#fff!important;border:1px solid rgba(112,70,232,.28)!important;box-shadow:0 12px 38px rgba(0,0,0,.24),0 0 24px rgba(112,70,232,.10)!important}
+.auth h2,.panel h2,.profile-card h2,.profile-card strong{color:#fff}
+.field label,.profile-phone label{color:#b9c2dc!important}
+.field input,.search,.select,.signup-phone-row input,.phone-row input{background:#101329!important;color:#fff!important;border:1px solid rgba(112,70,232,.42)!important}
+.field input:focus,.search:focus,.select:focus{border-color:#e84eaa!important;box-shadow:0 0 0 3px rgba(232,78,170,.12)!important}
+.btn{background:linear-gradient(110deg,#7046e8,#9850dc)!important;color:#fff!important;box-shadow:0 0 16px rgba(112,70,232,.22)}
+.btn.alt,.tab{background:rgba(255,255,255,.06)!important;color:#e8e8ff!important;border:1px solid rgba(112,70,232,.30)!important}
+.tab.active,.auth-mode.active{background:linear-gradient(110deg,#7046e8,#9850dc)!important;color:#fff!important}
+.item,.user-card,.stat-card{background:rgba(23,21,47,.92)!important;color:#fff!important;border:1px solid rgba(255,255,255,.09)!important}
+.item:hover,.user-card:hover{border-color:rgba(232,78,170,.55)!important}
+.filename,.item-info,.user-details h4,.stats strong{color:#fff!important}
+#message,.notice,#authMsg{color:#c8c4ff!important}
+.modal{background:rgba(4,5,16,.88)!important}
+.modal-box{background:#17152f!important;color:#fff!important;border:1px solid rgba(112,70,232,.35)!important}
+#adminPanel table,#adminPanel th,#adminPanel td{color:#f5f4ff!important}
+.px-web-nav,.px-drawer,.px-bottom-nav,#photoXBottomNav{background:rgba(18,17,40,.97)!important;color:#fff!important;border-color:rgba(112,70,232,.25)!important}
+.px-web-link,.px-nav-item,.px-drawer button{color:#e8e8ff!important}
+.px-web-link.active,.px-nav-item.active{color:#fff!important}
+#photoXCopyright{color:#c5bddf!important}
+@media(max-width:900px){
+ body{background:#0f1123!important}
+ header.top{border-radius:0!important}
+ .tabs{background:rgba(23,21,47,.96)!important;border-color:rgba(112,70,232,.30)!important}
+ .tab{background:transparent!important}
+ .tab.active{background:linear-gradient(135deg,#684be5,#a64fe2)!important}
+}
+</style>
+</head><body><div class="shell">
 <header class="top"><button type="button" id="photoXMenuButton" class="px-menu-button" aria-label="Open menu" aria-expanded="false">☰</button><div class="brand"><img src="./photo-x-logo.svg" alt="Photo X logo" style="width:54px;height:54px;object-fit:contain;vertical-align:middle;border-radius:14px;margin-right:9px"> <span>Photo X</span><span class="px-version-chip">V5</span></div><div class="row"><span id="account" class="muted">Your private photo library</span><button id="installApp" class="btn alt hidden">Install App</button><button id="logout" class="btn alt hidden">Sign out</button></div></header>
 <section class="hero"><div><h1>Your memories.<br>All in one place.</h1><p>Keep your photos and videos beautifully organized.</p></div><button class="btn hidden" id="heroUpload">＋ Upload memories</button></section>
 <section id="auth" class="auth auth-split">
