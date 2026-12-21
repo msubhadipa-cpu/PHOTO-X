@@ -652,7 +652,8 @@ async function loadAdminUsers(){
     const response=await fetch(ADMIN_FUNCTION_URL,{method:'POST',headers:{'Authorization':'Bearer '+token,'apikey':SUPABASE_PUBLISHABLE_KEY,'Content-Type':'application/json'},body:JSON.stringify({action:'media_list'})});
     const data=await response.json();
     if(!response.ok)throw new Error(data.error||('Admin API error '+response.status));
-    $('adminStats').textContent=data.totalUsers+' users · '+data.totalFiles+' files · '+(data.totalBytes/1048576).toFixed(1)+' MB';
+    const registeredAccounts=Number(data.totalUsers)||0;
+    $('adminStats').textContent='Total Registered Accounts: '+registeredAccounts+' · Stored files: '+data.totalFiles+' · Storage: '+(data.totalBytes/1048576).toFixed(1)+' MB';
     const q=$('adminSearch').value.trim().toLowerCase();
     const root=$('adminUsers');
     root.innerHTML='';
