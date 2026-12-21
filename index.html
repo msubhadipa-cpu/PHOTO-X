@@ -1038,4 +1038,36 @@ header.top{gap:10px}
 body.px-drawer-open{overflow:hidden;touch-action:none}
 @media(min-width:760px){.px-menu-button{width:42px;height:42px;flex-basis:42px}}
 @media(prefers-reduced-motion:reduce){.px-drawer,.px-drawer-backdrop{transition:none}}
-</style></body></html>
+</style>
+<style id="photo-x-copy-deterrent">
+/* Deterrence only: keep form controls usable and selectable. */
+html,body,.shell,.hero,.panel,.auth,.top,.toolbar,.item,.item-info,.brand{
+  -webkit-user-select:none!important;user-select:none!important;
+}
+input,textarea,select,[contenteditable="true"],button{
+  -webkit-user-select:text!important;user-select:text!important;
+}
+img,video,svg{-webkit-user-drag:none;user-drag:none}
+</style>
+<script id="photo-x-copy-deterrent-script">
+(()=> {
+  const isEditable = el => !!(el && (el.closest('input,textarea,select,[contenteditable="true"]')));
+  document.addEventListener('contextmenu', e => {
+    if (!isEditable(e.target)) e.preventDefault();
+  }, true);
+  document.addEventListener('dragstart', e => {
+    if (e.target && e.target.closest && e.target.closest('img,video,svg')) e.preventDefault();
+  }, true);
+  document.addEventListener('keydown', e => {
+    const k=(e.key||'').toLowerCase();
+    const blocked = e.key === 'F12' ||
+      ((e.ctrlKey || e.metaKey) && e.shiftKey && ['i','j','c'].includes(k)) ||
+      ((e.ctrlKey || e.metaKey) && ['u','s'].includes(k));
+    if (blocked && !isEditable(e.target)) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  }, true);
+})();
+</script>
+</body></html>
